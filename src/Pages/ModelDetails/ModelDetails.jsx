@@ -1,54 +1,105 @@
-import { Link, useLoaderData, useNavigate } from "react-router";
+import { use, useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router";
 import Swal from "sweetalert2";
+import { AuthContext } from "../../context/AuthContext";
 
 const ModelDetails = () => {
-  const data = useLoaderData()
- const model = data.result
- console.log(model)
+  const { user } = use(AuthContext)
+  const [model, setModel] = useState({})
+  const [refatch, setRefatch] = useState(false)
+  console.log(model);
+  const [loading, setLoading] = useState(true)
+  // const model = data.result
+  const { id } = useParams()
+  // console.log(id)
+  const navigate = useNavigate()
 
- const navigate = useNavigate()
+
+  useEffect(() => {
+    fetch(`https://my-3d-server.vercel.app/models/${id}`, {
+      headers: {
+        authorization: `Bearer ${user.accessToken}`
+      }
+    })
+      .then(res => res.json())
+      .then(data => {
+        setLoading(false)
+        setModel(data.result)
+      })
+
+  }, [id, user, refatch])
+
+  const handleDlete = () => {
+    Swal.fire({
+      title: "Are you sure?",
+      text: "You won't be able to revert this!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Yes, delete it!"
+    }).then((result) => {
+      if (result.isConfirmed) {
+
+        fetch(`https://my-3d-server.vercel.app/models/${model._id}`, {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        })
+          .then(res => res.json())
+          .then(data => {
+            console.log(data)
+            navigate('/all-models')
+
+            Swal.fire({
+              title: "Deleted!",
+              text: "Your file has been deleted.",
+              icon: "success"
+            });
+          })
+          .catch(err => {
+            console.log(err)
+          })
 
 
- const handleDlete = () => {
-  Swal.fire({
-  title: "Are you sure?",
-  text: "You won't be able to revert this!",
-  icon: "warning",
-  showCancelButton: true,
-  confirmButtonColor: "#3085d6",
-  cancelButtonColor: "#d33",
-  confirmButtonText: "Yes, delete it!"
-}).then((result) => {
-  if (result.isConfirmed) {
-     
 
-    
-    fetch(`http://localhost:3000/models/${model._id}`, {
-      method: "DELETE",
+      }
+    });
+  }
+  if (loading) {
+    return <h1>loading...</h1>
+  }
+
+
+  const handleDownload = () => {
+    const modelDownload = {
+      name: model.name,
+      created_at: model.createdAt,
+      created_by: model.createdBy,
+      description: model.description,
+      downloads: model.downloads,
+      thumbnail: model.thumbnail,
+      downloaded_by: user.email
+    }
+    fetch(`https://my-3d-server.vercel.app/downloads/${id}`, {
+      method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
+      body: JSON.stringify(modelDownload)
     })
-    .then(res => res.json())
-    .then(data=> {
-      console.log(data)
-      navigate('/all-models')
+      .then(res => res.json())
+      .then(data => {
+        console.log(data);
+        setRefatch(!refatch)
 
-         Swal.fire({
-      title: "Deleted!",
-      text: "Your file has been deleted.",
-      icon: "success"
-    });
-    })
-    .catch(err => {
-      console.log(err)
-    })
+      })
+      .catch(err => {
+        console.log(err)
+      })
 
-
- 
   }
-});
- }
   return (
     <div className="max-w-5xl mx-auto p-4 md:p-6 lg:p-8">
       <div className="card bg-base-100 shadow-xl border border-gray-200 rounded-2xl overflow-hidden">
@@ -68,13 +119,18 @@ const ModelDetails = () => {
             </h1>
 
             {/* Category Badge */}
-            <div className="badge badge-lg badge-outline text-pink-600 border-pink-600 font-medium">
-            {model.category}
-            </div>
+            <div className="flex gap-3">
+              <div className="badge badge-lg badge-outline text-pink-600 border-pink-600 font-medium">
+                {model.category}
+              </div>
+              <div className="badge badge-lg badge-outline text-pink-600 border-pink-600 font-medium">
+                Downloaded: {model.downloads}
+              </div>
 
+            </div>
             {/* Description */}
             <p className="text-gray-600 leading-relaxed text-base md:text-lg">
-             {model.description}
+              {model.description}
             </p>
 
             {/* Optional: Action Buttons */}
@@ -85,6 +141,7 @@ const ModelDetails = () => {
               >
                 Update Model
               </Link>
+              <button onClick={handleDownload} className="btn btn-secondary rounded-full  ">Download</button>
               <button onClick={handleDlete} className="btn btn-outline rounded-full border-gray-300 hover:border-pink-500 hover:text-pink-600">
                 Delete
               </button>

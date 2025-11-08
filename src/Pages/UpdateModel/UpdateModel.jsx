@@ -1,10 +1,38 @@
+import { use, useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { useLoaderData } from "react-router";
+
 import Swal from "sweetalert2";
+import { AuthContext } from "../../context/AuthContext";
+import { useParams } from "react-router";
 
 const UpdateModel = () => {
-  const data = useLoaderData();
-  const model = data.result;
+  const { user } = use(AuthContext)
+  const [model, setModel] = useState({})
+  console.log(model);
+  const [loading, setLoading] = useState(true)
+  // const model = data.result
+  const { id } = useParams()
+  // console.log(id)
+  // const navigate = useNavigate()
+
+
+  useEffect(() => {
+    fetch(`https://my-3d-server.vercel.app/models/${id}`, {
+      headers: {
+        authorization: `Bearer ${user.accessToken}`
+      }
+    })
+      .then(res => res.json())
+      .then(data => {
+        setModel(data.result)
+        setLoading(false)
+      })
+
+  }, [id, user])
+
+  if (loading) {
+    return <h1>loading....</h1>
+  }
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -16,10 +44,12 @@ const UpdateModel = () => {
       thumbnail: e.target.thumbnail.value,
     };
 
-    fetch(`http://localhost:3000/models/${model._id}`, {
+    fetch(`https://my-3d-server.vercel.app/models/${model._id}`, {
       method: "PUT",
       headers: {
+        authorization: `Bearer ${user.accessToken}`,
         "Content-Type": "application/json",
+
       },
       body: JSON.stringify(formData),
     })
@@ -103,7 +133,7 @@ const UpdateModel = () => {
 
           {/* Submit Button */}
           <button
-       
+
             type="submit"
             className="btn w-full text-white mt-6 rounded-full bg-linear-to-r from-pink-500 to-red-600 hover:from-pink-600 hover:to-red-700"
           >

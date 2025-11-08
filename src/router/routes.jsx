@@ -9,6 +9,9 @@ import PrivateRoute from "./PrivateRoute";
 import AddModel from "../Pages/AddModel/AddModel";
 import ModelDetails from "../Pages/ModelDetails/ModelDetails";
 import UpdateModel from "../Pages/UpdateModel/UpdateModel";
+import { User } from "lucide-react";
+import MyModels from "../Pages/MyModels/MyModels";
+import MyDownloads from "../Pages/MyDownloads/MyDownloads";
 
 export const router = createBrowserRouter([
   {
@@ -18,12 +21,12 @@ export const router = createBrowserRouter([
       {
         path: "/",
         element: <Home />,
-        loader: () => fetch('http://localhost:3000/latest-models')
+        loader: () => fetch('https://my-3d-server.vercel.app/latest-models')
       },
       {
         path: "/all-models",
         element: <AllModels />,
-        loader: () => fetch('http://localhost:3000/models')
+        loader: () => fetch('https://my-3d-server.vercel.app/models')
       },
       {
         path: "/profile",
@@ -48,17 +51,32 @@ export const router = createBrowserRouter([
             <ModelDetails />
           </PrivateRoute>
         ),
-        loader: ({params}) => fetch(`http://localhost:3000/models/${params.id}`)
+      },
+      {
+        path: "/my-models",
+        element: (
+          <PrivateRoute>
+            <MyModels />
+          </PrivateRoute>
+        ),
+      },
+      {
+        path: "/my-downloads",
+        element: (
+          <PrivateRoute>
+            <MyDownloads />
+          </PrivateRoute>
+        ),
       },
 
-        {
+      {
         path: "/update-model/:id",
         element: (
           <PrivateRoute>
             <UpdateModel />
           </PrivateRoute>
         ),
-          loader: ({params}) => fetch(`http://localhost:3000/models/${params.id}`)
+        // loader: ({ params }) => fetch(`https://my-3d-server.vercel.app/models/${params.id}`)
       },
       {
         path: "/auth/login",

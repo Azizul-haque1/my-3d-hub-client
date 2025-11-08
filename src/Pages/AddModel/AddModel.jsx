@@ -1,5 +1,6 @@
 import { use } from "react";
 import { AuthContext } from "../../context/AuthContext";
+import toast from "react-hot-toast";
 
 const AddModal = () => {
 
@@ -19,21 +20,22 @@ const AddModal = () => {
       created_by: user.email
     }
 
-    fetch('http://localhost:3000/models', {
+    fetch('https://my-3d-server.vercel.app/models', {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
       body: JSON.stringify(formData)
     })
-    .then(res => res.json())
-    .then(data=> {
-      console.log(data)
-    })
-    .catch(err => {
-      console.log(err)
-    })
-   
+      .then(res => res.json())
+      .then(data => {
+        toast.success('Model added ')
+        console.log(data)
+      })
+      .catch(err => {
+        console.log(err)
+      })
+
 
   }
 
@@ -85,7 +87,7 @@ const AddModal = () => {
               name="description"
               required
               rows="3"
-             className="textarea w-full rounded-2xl focus:border-0 focus:outline-gray-200 h-[250px]"
+              className="textarea w-full rounded-2xl focus:border-0 focus:outline-gray-200 h-[250px]"
               placeholder="Enter description"
             ></textarea>
           </div>
